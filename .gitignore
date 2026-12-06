@@ -6,4 +6,11 @@ venv/
 *-key.json
 .adk/
 node_modules/
-dist/
+dist/control-plane/env.yaml
+voice/env.yaml
+voice/access_desk/.env
+__pycache__/
+*.pyc
+control-plane/env.yaml
+voice/env.yaml
+voice/access_desk/.env

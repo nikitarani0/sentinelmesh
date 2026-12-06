@@ -1,0 +1,4 @@
+google-adk==2.16.0
+firebase-admin==6.6.0
+uvicorn[standard]
+requests

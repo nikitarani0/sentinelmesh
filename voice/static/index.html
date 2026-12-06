@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentinelMesh Voice · Cloud access, as fast as speaking</title>
+<meta name="description" content="Voice-driven cloud access desk. AI reasons. Security policy decides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/config.js"></script>
+<style>
+  :root {
+    --bg:#FFFFFF; --ink:#14161F; --soft:#4B5263; --muted:#8A90A0; --line:#ECEEF3; --card:#FFFFFF; --tint:#F6F7FB;
+    --blue:#4285F4; --green:#1E8E3E; --amber:#B06000; --red:#C5221F; --purple:#8B5CF6; --coral:#FF7A59;
+    --gem: linear-gradient(120deg, #4285F4 0%, #8B5CF6 50%, #FF7A59 100%);
+    --shadow: 0 1px 2px rgba(20,22,31,.04), 0 8px 24px rgba(20,22,31,.06);
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    font-family:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color:var(--ink); background:var(--bg);
+    background-image:
+      radial-gradient(700px 420px at 12% -6%, rgba(66,133,244,.13), transparent 70%),
+      radial-gradient(640px 420px at 92% 2%, rgba(255,122,89,.14), transparent 70%),
+      radial-gradient(600px 380px at 55% 0%, rgba(139,92,246,.09), transparent 70%);
+    background-repeat:no-repeat;
+  }
+  a { color:inherit; }
+  button { font:inherit; border:0; cursor:pointer; }
+  .wrap { max-width:1140px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- nav ---------- */
+  nav { position:sticky; top:0; z-index:10; backdrop-filter:blur(14px); background:rgba(255,255,255,.8); border-bottom:1px solid var(--line); }
+  nav .wrap { display:flex; align-items:center; gap:14px; height:64px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; letter-spacing:-.01em; }
+  .brand svg { width:30px; height:30px; }
+  .chip { font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:999px; background:#fff; border:1px solid var(--line); color:var(--soft); display:inline-flex; align-items:center; gap:6px; }
+  .spark { width:14px; height:14px; }
+  .grow { flex:1; }
+  .seg { display:flex; padding:4px; border-radius:999px; background:var(--tint); border:1px solid var(--line); }
+  .seg button { background:transparent; color:var(--soft); padding:8px 18px; border-radius:999px; font-weight:600; font-size:14px; }
+  .seg button.on { background:#fff; color:var(--ink); box-shadow:var(--shadow); }
+  .user { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--soft); }
+  .avatar { width:32px; height:32px; border-radius:50%; background:var(--gem); display:grid; place-items:center; font-weight:700; color:#fff; overflow:hidden; }
+  .avatar img { width:100%; height:100%; object-fit:cover; }
+  .ghost { background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 14px; border-radius:999px; font-size:13px; font-weight:600; }
+  .ghost:hover { background:var(--tint); }
+
+  /* ---------- landing ---------- */
+  .hero { display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center; padding:76px 0 36px; }
+  @media (max-width:900px){ .hero { grid-template-columns:1fr; padding-top:40px; gap:32px; } }
+  .eyebrow { display:inline-flex; gap:8px; align-items:center; }
+  h1.big { font-size:clamp(40px, 5.4vw, 64px); line-height:1.05; letter-spacing:-.035em; margin:18px 0 18px; font-weight:800; }
+  .grad { background:var(--gem); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { font-size:18px; line-height:1.65; color:var(--soft); max-width:540px; margin:0 0 28px; }
+  .motto { font-weight:700; color:var(--ink); }
+  .ctas { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .gbtn { background:var(--ink); color:#fff; padding:13px 22px 13px 14px; border-radius:999px; font-weight:700; font-size:15px; display:inline-flex; gap:10px; align-items:center; box-shadow:0 10px 24px rgba(20,22,31,.18); transition:transform .15s; }
+  .gbtn:hover { transform:translateY(-1px); }
+  .gbtn svg { width:28px; height:28px; background:#fff; border-radius:50%; padding:5px; }
+  .link { color:var(--soft); font-weight:600; text-decoration:none; padding:14px 6px; }
+  .link:hover { color:var(--ink); }
+  .langs { margin-top:22px; display:flex; gap:8px; flex-wrap:wrap; }
+
+  .stage { position:relative; border-radius:28px; padding:26px; background:#fff; border:1px solid var(--line); box-shadow:0 24px 60px rgba(66,133,244,.12), var(--shadow); }
+  .orbBox { display:grid; place-items:center; padding:12px 0 22px; position:relative; }
+  .orb { width:104px; height:104px; border-radius:50%; background:var(--gem); display:grid; place-items:center; position:relative; box-shadow:0 16px 40px rgba(139,92,246,.35); }
+  .orb svg { width:40px; height:40px; }
+  .ring { position:absolute; inset:-12px; border-radius:50%; border:2px solid rgba(139,92,246,.35); animation:ring 2.4s infinite ease-out; }
+  .ring.r2 { animation-delay:.8s; } .ring.r3 { animation-delay:1.6s; }
+  @keyframes ring { from { transform:scale(.9); opacity:.9 } to { transform:scale(1.6); opacity:0 } }
+  .wave { display:flex; gap:4px; align-items:center; height:26px; margin-top:16px; }
+  .wave i { width:4px; border-radius:4px; background:var(--gem); animation:wave 1.1s infinite ease-in-out; }
+  .wave i:nth-child(odd){ animation-delay:.2s } .wave i:nth-child(3n){ animation-delay:.45s }
+  @keyframes wave { 0%,100% { height:6px } 50% { height:24px } }
+  .bubble { border-radius:18px; padding:11px 14px; font-size:14px; line-height:1.5; margin-bottom:10px; max-width:90%; }
+  .bubble small { display:block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-bottom:2px; color:var(--muted); }
+  .b-you { background:#EEF4FF; border-bottom-left-radius:6px; }
+  .b-ai { background:var(--tint); margin-left:auto; border-bottom-right-radius:6px; }
+  .verdict { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:14px; font-size:13px; font-weight:700; }
+  .v-g { background:#E9F7EF; color:var(--green); }
+
+  .section { padding:40px 0; }
+  .section h2 { font-size:30px; letter-spacing:-.02em; margin:0 0 8px; }
+  .section p.sub { color:var(--soft); margin:0 0 24px; }
+  .three { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .four { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  @media (max-width:900px){ .three, .four { grid-template-columns:1fr 1fr; } }
+  @media (max-width:560px){ .three, .four { grid-template-columns:1fr; } }
+  .tile { background:#fff; border:1px solid var(--line); border-radius:24px; padding:24px; box-shadow:var(--shadow); transition:transform .15s; }
+  .tile:hover { transform:translateY(-2px); }
+  .tile h3 { margin:14px 0 6px; font-size:17px; }
+  .tile p { margin:0; color:var(--soft); font-size:14px; line-height:1.6; }
+  .ico { width:46px; height:46px; border-radius:16px; display:grid; place-items:center; font-size:22px; }
+  .i-g { background:#E9F7EF; } .i-a { background:#FEF3DC; } .i-r { background:#FDECEA; } .i-b { background:#EAF1FE; } .i-p { background:#F1EBFE; }
+  .step-n { font-size:12px; font-weight:800; color:var(--muted); letter-spacing:.08em; }
+  footer { border-top:1px solid var(--line); margin-top:32px; padding:24px 0 36px; color:var(--muted); font-size:13px; }
+  footer .wrap { display:flex; gap:16px; flex-wrap:wrap; justify-content:space-between; }
+
+  /* ---------- app ---------- */
+  .welcome { padding:34px 0 18px; display:flex; align-items:flex-end; gap:20px; flex-wrap:wrap; }
+  .welcome h1 { margin:0; font-size:32px; letter-spacing:-.025em; }
+  .welcome p { margin:6px 0 0; color:var(--soft); }
+  .counts { margin-left:auto; display:flex; gap:10px; }
+  .count { padding:10px 16px; border-radius:16px; background:#fff; border:1px solid var(--line); box-shadow:var(--shadow); font-size:12px; color:var(--soft); min-width:96px; }
+  .count b { display:block; font-size:22px; }
+  .grid { display:grid; grid-template-columns:1.1fr .9fr; gap:20px; padding-bottom:40px; }
+  @media (max-width:940px){ .grid { grid-template-columns:1fr; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:26px; padding:22px; box-shadow:var(--shadow); }
+  .panel h2 { margin:0 0 4px; font-size:12.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); }
+  .mic { width:116px; height:116px; border-radius:50%; background:var(--gem); color:#fff; display:grid; place-items:center; margin:18px auto 10px; position:relative; box-shadow:0 16px 40px rgba(139,92,246,.35); transition:transform .15s; }
+  .mic:hover { transform:scale(1.04); }
+  .mic svg { width:42px; height:42px; }
+  .mic.live { background:linear-gradient(120deg, #FF7A59, #EA4335); box-shadow:0 16px 40px rgba(234,67,53,.35); }
+  .status { text-align:center; color:var(--soft); font-size:14px; min-height:22px; }
+  .status b { color:var(--ink); }
+  .try { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:14px 0 6px; }
+  .try button { background:var(--tint); color:var(--soft); border:1px solid var(--line); padding:8px 13px; border-radius:999px; font-size:12.5px; font-weight:500; }
+  .try button:not(:disabled):hover { background:#EEF4FF; color:var(--ink); border-color:#C9DAFD; }
+  .try button:disabled { opacity:.6; cursor:not-allowed; }
+  .chat { display:flex; flex-direction:column; gap:2px; max-height:360px; overflow:auto; margin-top:12px; padding-right:4px; }
+  .chat::-webkit-scrollbar { width:6px } .chat::-webkit-scrollbar-thumb { background:var(--line); border-radius:6px }
+  .typed { display:flex; gap:10px; margin-top:14px; }
+  .typed input { flex:1; background:var(--tint); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:12px 16px; font:inherit; outline:none; }
+  .typed input:focus { border-color:#9DBCFB; background:#fff; }
+  .typed input::placeholder { color:var(--muted); }
+  .send { background:var(--ink); color:#fff; font-weight:700; padding:0 20px; border-radius:999px; }
+  .send:disabled, .typed input:disabled { opacity:.45; cursor:not-allowed; }
+  .empty { color:var(--muted); font-size:14px; line-height:1.6; padding:10px 0; }
+
+  .card { border-radius:20px; padding:16px; margin-top:12px; border:1px solid; animation:pop .25s ease-out; }
+  @keyframes pop { from { transform:translateY(6px); opacity:0 } to { transform:none; opacity:1 } }
+  .card .top { display:flex; align-items:center; gap:10px; }
+  .badge { font-size:11px; font-weight:800; letter-spacing:.06em; padding:5px 10px; border-radius:999px; }
+  .rule { font-size:11.5px; color:var(--muted); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; margin-left:auto; }
+  .card .what { margin-top:10px; font-size:14px; color:var(--ink); font-weight:700; }
+  .card .meta { margin-top:6px; font-size:12.5px; color:var(--soft); }
+  .card .why { margin-top:10px; font-size:13.5px; line-height:1.55; color:var(--soft); }
+  .risk { margin-top:10px; height:6px; border-radius:6px; background:rgba(20,22,31,.06); overflow:hidden; }
+  .risk i { display:block; height:100%; border-radius:6px; }
+  .ttA { margin-top:10px; display:inline-flex; gap:6px; align-items:center; font-size:12.5px; font-weight:700; color:var(--ink); background:#fff; border:1px solid var(--line); padding:6px 10px; border-radius:999px; }
+  .c-ALLOW, .c-ALLOW_WITH_AUDIT, .c-EXECUTED { background:#F3FBF6; border-color:#BFE6CD; }
+  .c-ALLOW .badge, .c-ALLOW_WITH_AUDIT .badge, .c-EXECUTED .badge { background:#DDF3E5; color:var(--green); }
+  .c-REQUIRE_APPROVAL, .c-PENDING { background:#FFFAEE; border-color:#F6DE9F; }
+  .c-REQUIRE_APPROVAL .badge, .c-PENDING .badge { background:#FDEFC8; color:var(--amber); }
+  .c-DENY, .c-DENIED, .c-EXPIRED, .c-FAILED, .c-DENIED_BY_POLICY { background:#FEF5F4; border-color:#F6C4BE; }
+  .c-DENY .badge, .c-DENIED .badge, .c-EXPIRED .badge, .c-FAILED .badge, .c-DENIED_BY_POLICY .badge { background:#FBDEDA; color:var(--red); }
+  .row { display:flex; gap:10px; margin-top:14px; }
+  .ok { flex:1; background:var(--green); color:#fff; padding:13px; border-radius:16px; font-weight:700; font-size:15px; }
+  .no { flex:1; background:#fff; color:var(--red); border:1px solid #F6C4BE; padding:13px; border-radius:16px; font-weight:700; font-size:15px; }
+  .err { color:var(--red); font-size:13px; text-align:center; margin-top:8px; }
+  .approvals { max-width:680px; margin:0 auto; padding-bottom:40px; }
+  .dim { color:var(--soft); font-weight:600; } .redt { color:var(--red) !important; } .mt30 { margin-top:30px; } .mt10 { margin-top:10px; } .ml18 { margin-left:18px; }
+  .gt { color:var(--green) !important; } .at { color:var(--amber) !important; } .rt { color:var(--red) !important; }
+  @media (max-width:640px){ .bt, .em { display:none; } nav .wrap { gap:8px; padding:0 14px; } .seg button { padding:7px 12px; } .ml18 { margin-left:4px; } .welcome h1 { font-size:26px; } .counts { margin-left:0; } .ghost { padding:7px 10px; } }
+  .loading { display:grid; place-items:center; min-height:80vh; color:var(--soft); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import React, { useEffect, useRef, useState } from "https://esm.sh/react@18.3.1";
+import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
+import htm from "https://esm.sh/htm@3.1.1";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+const html = htm.bind(React.createElement);
+const fb = initializeApp(window.SM_CONFIG.firebase);
+const auth = getAuth(fb);
+
+// ---- icons -------------------------------------------------------------------------
+const Logo = () => html`<svg viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4285F4"/><stop offset=".55" stopColor="#9B72CB"/><stop offset="1" stopColor="#D96570"/></linearGradient></defs>
+  <path d="M16 2.5 4.5 7v8.2c0 7 4.9 12.6 11.5 14.3 6.6-1.7 11.5-7.3 11.5-14.3V7L16 2.5Z" fill="url(#lg)"/>
+  <path d="M10 16.5v-1M13 19v-6M16 21v-10M19 19v-6M22 16.5v-1" stroke="#fff" strokeWidth="2" strokeLinecap="round"/></svg>`;
+const Spark = () => html`<svg class="spark" viewBox="0 0 24 24"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4285F4"/><stop offset="1" stopColor="#D96570"/></linearGradient></defs><path fill="url(#sg)" d="M12 1c.6 5.6 4.4 9.4 11 11-6.6 1.6-10.4 5.4-11 11-.6-5.6-4.4-9.4-11-11 6.6-1.6 10.4-5.4 11-11Z"/></svg>`;
+const MicIcon = () => html`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+const StopIcon = () => html`<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="#fff"/></svg>`;
+const GIcon = () => html`<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+
+// ---- audio: mic -> 16 kHz PCM16 ; speaker <- 24 kHz PCM16 -------------------------
+const RECORDER = `class R extends AudioWorkletProcessor { process(i){ const c=i[0]&&i[0][0]; if(c) this.port.postMessage(c.slice(0)); return true; } } registerProcessor('rec', R);`;
+const PLAYER = `class P extends AudioWorkletProcessor {
+  constructor(){ super(); this.buf=new Float32Array(24000*120); this.w=0; this.r=0;
+    this.port.onmessage=e=>{ if(e.data==='clear'){ this.r=this.w; return; }
+      const d=new Int16Array(e.data); for(let k=0;k<d.length;k++){ this.buf[this.w]=d[k]/32768; this.w=(this.w+1)%this.buf.length; } }; }
+  process(i,o){ const out=o[0][0]; for(let k=0;k<out.length;k++){ if(this.r!==this.w){ out[k]=this.buf[this.r]; this.r=(this.r+1)%this.buf.length; } else out[k]=0; } return true; } }
+  registerProcessor('play', P);`;
+const blobUrl = (src) => URL.createObjectURL(new Blob([src], { type: "application/javascript" }));
+
+async function startAudio(ws) {
+  const recCtx = new AudioContext({ sampleRate: 16000 });
+  await recCtx.audioWorklet.addModule(blobUrl(RECORDER));
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+  const src = recCtx.createMediaStreamSource(stream);
+  const rec = new AudioWorkletNode(recCtx, "rec");
+  let pending = [];
+  rec.port.onmessage = (e) => {
+    pending.push(e.data);
+    const n = pending.reduce((a, b) => a + b.length, 0);
+    if (n >= 1600 && ws.readyState === 1) {               // ~100 ms chunks
+      const pcm = new Int16Array(n); let o = 0;
+      for (const f of pending) for (let k = 0; k < f.length; k++) pcm[o++] = Math.max(-1, Math.min(1, f[k])) * 0x7fff;
+      ws.send(pcm.buffer); pending = [];
+    }
+  };
+  src.connect(rec);
+  const playCtx = new AudioContext({ sampleRate: 24000 });
+  await playCtx.audioWorklet.addModule(blobUrl(PLAYER));
+  const player = new AudioWorkletNode(playCtx, "play");
+  player.connect(playCtx.destination);
+  return {
+    play: (buf) => player.port.postMessage(buf, [buf]),
+    clear: () => player.port.postMessage("clear"),
+    stop: () => { stream.getTracks().forEach(t => t.stop()); recCtx.close(); playCtx.close(); },
+  };
+}
+
+// ---- API ---------------------------------------------------------------------------
+async function api(path, opts = {}) {
+  const token = await auth.currentUser.getIdToken();
+  const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...(opts.headers || {}) } });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || ("HTTP " + r.status));
+  return body;
+}
+const signIn = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert("Sign-in failed: " + e.code));
+
+const LABEL = { ALLOW: "GRANTED", ALLOW_WITH_AUDIT: "GRANTED · AUDITED", REQUIRE_APPROVAL: "NEEDS APPROVAL", DENY: "BLOCKED BY POLICY" };
+const RISKC = (r) => r >= 80 ? "#EA4335" : r >= 50 ? "#FBBC04" : "#34A853";
+const short = (m) => (m || "").replace("user:", "");
+const role = (r) => (r || "").replace("roles/", "");
+const TRY = ["Give Ishan read access to the finance dataset for 2 hours",
+             "Ishan ko 2 ghante ke liye logs dekhne ka access dedo",
+             "Give Ishan edit access to finance data for 4 hours",
+             "Make Ishan owner of the project",
+             "Who has access to the project?"];
+
+function DecisionCard({ d }) {
+  const p = d.parameters || {}, res = d.result || {};
+  const verb = { "iam.grant": "Grant", "iam.revoke": "Revoke", "iam.read": "Access review" }[d.action] || d.action;
+  return html`<div class=${"card c-" + d.decision}>
+    <div class="top"><span class="badge">${LABEL[d.decision] || d.decision}</span><span class="rule">${d.rule_id}</span></div>
+    ${d.action !== "iam.read"
+      ? html`<div class="what">${verb} <span class="dim">${role(p.role)}</span> → ${short(p.member)}${p.hours ? html` · ${p.hours} h` : ""}</div>`
+      : html`<div class="what">Access review · ${res.total ?? 0} bindings</div>`}
+    <div class="risk" title=${"risk " + d.risk_score}><i style=${{ width: (d.risk_score || 0) + "%", background: RISKC(d.risk_score || 0) }}></i></div>
+    <div class="meta">Risk ${d.risk_score ?? "–"} / 100${d.approval_id ? " · sent to approver (" + d.approval_id + ")" : ""}</div>
+    ${res.expires_at && html`<div class="meta">⏳ Expires automatically · ${new Date(res.expires_at).toLocaleString()}</div>`}
+    ${d.time_to_access_ms && html`<div class="ttA">⚡ Access in ${(d.time_to_access_ms / 1000).toFixed(1)} s</div>`}
+    ${d.error && html`<div class="meta redt">Not applied: ${d.error}</div>`}
+    ${res.bindings && html`<div class="meta">${res.bindings.slice(0, 8).map((b, i) => html`<div key=${i}>${role(b.role)}: ${b.members.map(short).join(", ")}${b.expires ? " ⏳" : ""}</div>`)}</div>`}
+    <div class="why">${d.explanation}</div>
+  </div>`;
+}
+
+function Talk({ canRequest, user }) {
+  const [live, setLive] = useState(false);
+  const [msgs, setMsgs] = useState([]);
+  const [cards, setCards] = useState([]);
+  const [err, setErr] = useState("");
+  const [typed, setTyped] = useState("");
+  const ws = useRef(null), audio = useRef(null), chatBox = useRef(null);
+  useEffect(() => { const b = chatBox.current; if (b) b.scrollTop = b.scrollHeight; }, [msgs]);
+
+  const upsert = (who, text) => setMsgs(m => {
+    const last = m[m.length - 1];
+    if (last && last.who === who && !last.closed) return [...m.slice(0, -1), { who, text }];
+    return [...m, { who, text }];
+  });
+  const close = () => setMsgs(m => m.map(x => ({ ...x, closed: true })));
+
+  async function start() {
+    setErr("");
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    const sock = new WebSocket(`${proto}://${location.host}/ws`);
+    sock.binaryType = "arraybuffer";
+    ws.current = sock;
+    sock.onopen = async () => {
+      sock.send(JSON.stringify({ token: await auth.currentUser.getIdToken() }));
+      try { audio.current = await startAudio(sock); setLive(true); } catch (e) { setErr("Microphone: " + e.message); sock.close(); }
+    };
+    sock.onmessage = (e) => {
+      if (typeof e.data !== "string") { audio.current && audio.current.play(e.data); return; }
+      const m = JSON.parse(e.data);
+      if (m.type === "user_text") upsert("you", m.text);
+      else if (m.type === "agent_text") upsert("agent", m.text);
+      else if (m.type === "decision") setCards(c => [m.data, ...c]);
+      else if (m.type === "interrupted") { audio.current && audio.current.clear(); close(); }
+      else if (m.type === "turn_complete") close();
+      else if (m.type === "error") setErr(m.text);
+    };
+    sock.onclose = () => { stop(); };
+  }
+  function stop() {
+    setLive(false);
+    if (audio.current) { audio.current.stop(); audio.current = null; }
+    if (ws.current && ws.current.readyState <= 1) ws.current.close();
+  }
+  function sendText(text) {
+    if (!text.trim() || !ws.current || ws.current.readyState !== 1) return;
+    close(); setMsgs(m => [...m, { who: "you", text, closed: true }]);
+    ws.current.send(JSON.stringify({ type: "text", text }));
+  }
+  function sendTyped(e) { e.preventDefault(); sendText(typed); setTyped(""); }
+
+  const n = (f) => cards.filter(f).length;
+  const first = (user.displayName || user.email || "").split(" ")[0];
+
+  if (!canRequest) return html`<div class="panel mt30">Your account can approve requests but not make them. Open <b>Approvals</b>.</div>`;
+  return html`<div>
+    <div class="welcome">
+      <div><h1>Namaste, ${first} 👋</h1><p>Ask for cloud access in English, Hindi or Hinglish. Gemini listens; SentinelMesh decides.</p></div>
+      <div class="counts">
+        <div class="count"><b class="gt">${n(d => d.decision && d.decision.startsWith("ALLOW"))}</b>granted</div>
+        <div class="count"><b class="at">${n(d => d.decision === "REQUIRE_APPROVAL")}</b>to approver</div>
+        <div class="count"><b class="rt">${n(d => d.decision === "DENY")}</b>blocked</div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <h2>Access desk</h2>
+        <button class=${"mic" + (live ? " live" : "")} onClick=${live ? stop : start} aria-label=${live ? "Stop" : "Start talking"}>
+          ${live && html`<span class="ring"></span><span class="ring r2"></span>`}
+          ${live ? html`<${StopIcon}/>` : html`<${MicIcon}/>`}
+        </button>
+        <div class="status">${live ? html`<b>Listening</b> · speak naturally, interrupt anytime` : "Tap the orb to start a voice session"}</div>
+        ${err && html`<div class="err">${err}</div>`}
+        <div class="try">${TRY.map(t => html`<button key=${t} disabled=${!live} title=${live ? "Send this" : "Start a session first"} onClick=${() => sendText(t)}>${t}</button>`)}</div>
+        <div class="chat" ref=${chatBox}>
+          ${msgs.length === 0 && html`<div class="empty">Try: <i>“Ishan ko finance dataset ka read access 2 ghante ke liye dedo.”</i></div>`}
+          ${msgs.map((m, i) => html`<div key=${i} class=${"bubble " + (m.who === "you" ? "b-you" : "b-ai")}><small>${m.who === "you" ? "You" : "SentinelMesh"}</small>${m.text}</div>`)}
+        </div>
+        <form class="typed" onSubmit=${sendTyped}>
+          <input value=${typed} onInput=${e => setTyped(e.target.value)} placeholder=${live ? "…or type a request" : "Start a session to type"} disabled=${!live} />
+          <button class="send" disabled=${!live}>Send</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Policy decisions</h2>
+        ${cards.length === 0 && html`<div class="empty">Every request is decided by the SentinelMesh policy engine, never by the AI. Green is granted with auto-expiry, amber waits for a human approver, red is blocked.</div>`}
+        ${cards.map((d, i) => html`<${DecisionCard} key=${cards.length - i} d=${d} />`)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function Approvals() {
+  const [items, setItems] = useState([]);
+  const [err, setErr] = useState("");
+  const load = () => api("/api/approvals").then(b => { setItems(b.approvals || []); setErr(""); }).catch(e => setErr(e.message));
+  useEffect(() => { load(); const t = setInterval(load, 4000); return () => clearInterval(t); }, []);
+  const act = (id, approve) => api("/api/approvals/" + id, { method: "POST", body: JSON.stringify({ approve }) })
+    .then(load).catch(e => setErr(e.message));
+  return html`<div class="approvals">
+    <div class="welcome"><div><h1>Approvals</h1><p>Only a signed-in approver can approve, never their own request and never by voice.</p></div></div>
+    ${err && html`<div class="panel err">${err === "not an approver" ? "This account is not an approver. Approvals are restricted by design." : err}</div>`}
+    ${items.length === 0 && !err && html`<div class="panel empty">No requests yet.</div>`}
+    ${items.map(a => html`<div key=${a.approval_id} class=${"card c-" + a.state}>
+      <div class="top"><span class="badge">${a.state.replaceAll("_", " ")}</span><span class="rule">${a.approval_id}</span></div>
+      <div class="what">${role(a.role)} → ${short(a.member)} · ${a.hours} h</div>
+      <div class="risk"><i style=${{ width: (a.risk_score || 0) + "%", background: RISKC(a.risk_score || 0) }}></i></div>
+      <div class="meta">Requested by ${a.requested_by} · risk ${a.risk_score}</div>
+      <div class="why">“${a.said}”</div>
+      <div class="meta">${a.rule_id}</div>
+      ${a.result && a.result.expires_at && html`<div class="meta">⏳ Granted · expires ${new Date(a.result.expires_at).toLocaleString()}</div>`}
+      ${a.decided_by && html`<div class="meta">Decided by ${a.decided_by}</div>`}
+      ${a.state === "PENDING" && html`<div class="row"><button class="ok" onClick=${() => act(a.approval_id, true)}>Approve</button><button class="no" onClick=${() => act(a.approval_id, false)}>Deny</button></div>`}
+    </div>`)}
+  </div>`;
+}
+
+function Landing() {
+  return html`<div>
+    <nav><div class="wrap">
+      <div class="brand"><${Logo}/>SentinelMesh Voice</div>
+      <span class="chip"><${Spark}/>Built with Gemini</span>
+      <div class="grow"></div>
+      <button class="ghost" onClick=${signIn}>Sign in</button>
+    </div></nav>
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <span class="chip eyebrow"><${Spark}/>Voice-driven agentic workflow · Gemini Live</span>
+          <h1 class="big">Cloud access,<br/><span class="grad">as fast as speaking.</span></h1>
+          <p class="lead">Ask for access by voice. Short read-only access is granted in seconds and removes itself. Risky access waits for a human. Unsafe access is refused. <span class="motto">AI reasons. Security policy decides.</span></p>
+          <div class="ctas">
+            <button class="gbtn" onClick=${signIn}><${GIcon}/>Sign in with Google</button>
+            <a class="link" href="#how">How it works ↓</a>
+          </div>
+          <div class="langs"><span class="chip">English</span><span class="chip">हिन्दी</span><span class="chip">Hinglish</span><span class="chip">Interrupt anytime</span></div>
+        </div>
+        <div class="stage">
+          <div class="orbBox"><div class="orb"><span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span><${MicIcon}/></div>
+            <div class="wave">${Array.from({ length: 14 }, (_, i) => html`<i key=${i}></i>`)}</div></div>
+          <div class="bubble b-you"><small>You</small>Ishan ko finance dataset ka read access 2 ghante ke liye dedo.</div>
+          <div class="bubble b-ai"><small>SentinelMesh</small>Done. Ishan can read the finance dataset until 4:30 PM, then it removes itself.</div>
+          <div class="verdict v-g">✓ GRANTED · bigquery.dataViewer · expires in 2 h · risk 35</div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="three">
+          <div class="tile"><div class="ico i-g">⚡</div><h3>Granted in seconds</h3><p>Short read-only access is applied instantly with an IAM expiry. Zero standing privilege, nothing to clean up.</p></div>
+          <div class="tile"><div class="ico i-a">📱</div><h3>Humans approve risky access</h3><p>Editor-level or long access goes to an approver's phone. One tap. A spoken “yes” never counts.</p></div>
+          <div class="tile"><div class="ico i-r">🛡️</div><h3>Refused, always</h3><p>Owner and admin roles, outsiders, and people the speaker never named are blocked by policy, not by the model.</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <h2>How it works</h2>
+        <p class="sub">Gemini understands. A deterministic policy engine decides. Only then does anything change.</p>
+        <div class="four">
+          <div class="tile"><div class="step-n">01</div><div class="ico i-b mt10">🎙️</div><h3>Speak</h3><p>Gemini Live native audio, low latency, multilingual, handles interruptions.</p></div>
+          <div class="tile"><div class="step-n">02</div><div class="ico i-p mt10">✨</div><h3>Understand</h3><p>An ADK agent works out who, which role, how long and why.</p></div>
+          <div class="tile"><div class="step-n">03</div><div class="ico i-a mt10">⚖️</div><h3>Decide</h3><p>SentinelMesh checks your own words, the directory, the role catalogue and time limits.</p></div>
+          <div class="tile"><div class="step-n">04</div><div class="ico i-g mt10">🔐</div><h3>Act and record</h3><p>A 5-minute token applies one IAM change with expiry. Every decision is logged.</p></div>
+        </div>
+      </section>
+    </div>
+    <footer><div class="wrap"><span>SentinelMesh Voice · Team VISN · Build with Google Gemini 2026</span><span>Gemini Live · Google ADK · Gemini Enterprise · Cloud Run · Firestore · Firebase Auth · Cloud IAM</span></div></footer>
+  </div>`;
+}
+
+function App() {
+  const [user, setUser] = useState(undefined);
+  const [me, setMe] = useState(null);
+  const [tab, setTab] = useState(new URLSearchParams(location.search).get("view") === "approve" ? "approve" : "talk");
+  useEffect(() => onAuthStateChanged(auth, u => { setUser(u); if (u) api("/api/me").then(setMe).catch(() => setMe({ email: u.email, can_request: false })); }), []);
+  if (user === undefined) return html`<div class="loading">Loading…</div>`;
+  if (!user) return html`<${Landing}/>`;
+  const initial = (user.displayName || user.email || "?")[0].toUpperCase();
+  return html`<div>
+    <nav><div class="wrap">
+      <div class="brand"><${Logo}/><span class="bt">SentinelMesh Voice</span></div>
+      <div class="seg ml18">
+        <button class=${tab === "talk" ? "on" : ""} onClick=${() => setTab("talk")}>Talk</button>
+        <button class=${tab === "approve" ? "on" : ""} onClick=${() => setTab("approve")}>Approvals</button>
+      </div>
+      <div class="grow"></div>
+      <div class="user"><span class="avatar">${user.photoURL ? html`<img src=${user.photoURL} alt="" referrerpolicy="no-referrer"/>` : initial}</span><span class="em">${user.email}</span>
+        <button class="ghost" onClick=${() => signOut(auth)}>Sign out</button></div>
+    </div></nav>
+    <div class="wrap">${tab === "talk" ? html`<${Talk} canRequest=${me ? me.can_request : true} user=${user} />` : html`<${Approvals} />`}</div>
+  </div>`;
+}
+
+createRoot(document.getElementById("root")).render(html`<${App} />`);
+</script>
+</body>
+</html>
