@@ -71,32 +71,25 @@ The voice agent communicates the outcome in the speaker's language, while the co
 ## 🏗️ Architecture
 
 ```mermaid
-flowchart TD
-    A[Engineer] --> B[React Voice Interface]
-    B --> C[Firebase Authentication]
-    B --> D[Gemini Live Agent]
+flowchart LR
+    A[Engineer] --> B[React Voice UI]
+    B --> C[Gemini Live + ADK]
+    C --> D[SentinelMesh Control Plane]
+    D --> E{Policy Engine}
 
-    D --> E[Google ADK Tool Calls]
-    E --> F[SentinelMesh Control Plane]
+    E -->|ALLOW| F[5-Min Token]
+    E -->|DENY| G[Reject]
+    E -->|APPROVAL| H[Independent Approval]
 
-    F --> G[Deterministic Policy Engine]
+    H --> D
+    F --> I[Restricted Executor]
+    I --> J[Google Cloud IAM]
 
-    G --> H{Policy Decision}
-
-    H -->|ALLOW| I[Short-Lived Token]
-    H -->|DENY| J[Reject Request]
-    H -->|APPROVAL_REQUIRED| K[Independent Approval]
-
-    K --> F
-
-    I --> L[Single-Purpose Executor]
-    L --> M[Google Cloud IAM]
-
-    F --> N[Firestore Audit History]
-    M --> O[Cloud Logging]
-
-    J --> N
+    D -.-> K[(Firestore Audit)]
+    J -.-> L[Cloud Logging]
 ```
+
+### Architecture Components
 
 ### Architecture Components
 
